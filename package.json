@@ -1,0 +1,21 @@
+{
+  "name": "kirana-music",
+  "version": "1.0.0",
+  "description": "Kirana Music Pro Discord Bot",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node deploy-commands.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "@distube/ytdl-core": "^5.2.3",
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.7",
+    "opusscript": "^0.0.8",
+    "play-dl": "^1.9.7",
+    "prism-media": "^1.3.5",
+    "sql.js": "^1.13.0"
+  }
+}
