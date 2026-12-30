@@ -1,4 +1,3 @@
-
 const initSqlJs = require('sql.js');
 const fs = require('fs');
 const path = require('path');
@@ -37,8 +36,17 @@ async function initDatabase() {
 }
 
 function saveDatabase() {
+  // Buat folder data jika belum tersedia
+  fs.mkdirSync(path.dirname(DB_PATH), {
+    recursive: true
+  });
+
   const data = db.export();
-  fs.writeFileSync(DB_PATH, Buffer.from(data));
+
+  fs.writeFileSync(
+    DB_PATH,
+    Buffer.from(data)
+  );
 }
 
 function savePlaylist(guildId, name, tracks) {
