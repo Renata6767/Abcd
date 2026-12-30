@@ -10,7 +10,12 @@ const {
 } = require('@discordjs/voice');
 
 const play = require('play-dl');
+
 const ytdlPromise = import('@distube/ytdl-core');
+
+const ytClientPromise = ytdlPromise.then(
+  ({ Ytdl }) => new Ytdl()
+);
 const queues = new Map();
 
 function getQueue(guildId) {
@@ -163,62 +168,58 @@ async function addSong(interaction, query) {
   };
 }
 
-
 async function playNext(guildId) {
   const q = queues.get(guildId);
 
   if (!q || !q.songs.length) {
-    if (q) q.playing = false;
+    if (q) {
+      q.playing = false;
+      q.current = null;
+    }
     return;
   }
 
   const song = q.songs.shift();
 
   try {
-    if (!song.url || !/^https?:\/\//i.test(song.url)) {
-      throw new Error('Invalid song URL: ' + song.url);
-    }
-
     console.log('[STREAM URL]', song.url);
 
-const { Ytdl, Quality } = await ytdlPromise;
+    const [{ Quality }, yt] = await Promise.all([
+      ytdlPromise,
+      ytClientPromise
+    ]);
 
-const yt = new Ytdl();
+    const audio = yt.download(song.url, {
+      quality: Quality.HighestAudio,
+      filter: {
+        hasAudio: true,
+        hasVideo: false
+      }
+    });
 
-const info = await yt.getInfo(song.url);
-
-const audio = yt.download(info, {
-  quality: Quality.HighestAudio,
-  filter: {
-    hasAudio: true,
-    hasVideo: false
-  }
-});
-
-const resource = createAudioResource(audio, {
-  inlineVolume: true
-});
+    const resource = createAudioResource(audio, {
+      inlineVolume: true
+    });
 
     resource.volume.setVolume(q.volume / 100);
 
     q.current = song;
-    q.player.play(resource);
     q.playing = true;
+
+    q.player.play(resource);
 
     console.log('[PLAYING]', song.title);
 
   } catch (error) {
-    console.error('[STREAM ERROR]', error.message);
-
+    console.error('[STREAM ERROR]', error);
     q.current = null;
     q.playing = false;
 
-    if (q.songs.length) {
+    if (q.songs.length > 0) {
       return playNext(guildId);
     }
   }
 }
-
 
 function skip(guildId) {
   const q = queues.get(guildId);
